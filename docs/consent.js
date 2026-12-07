@@ -14,7 +14,8 @@
   }
 
   function save(value) {
-    document.cookie = `${key}=${value}; Max-Age=15552000; ${cookieOptions}`;
+    const maxAge = value === "accepted" ? 34560000 : 15552000;
+    document.cookie = `${key}=${value}; Max-Age=${maxAge}; ${cookieOptions}`;
   }
 
   function removeAnalyticsCookies() {
@@ -70,7 +71,7 @@
 
     const panel = document.createElement("section");
     panel.className = "ming-consent-panel";
-    panel.setAttribute("role", "region");
+    panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", copy.title);
     panel.hidden = true;
 
@@ -119,8 +120,18 @@
       if (wasLoaded) location.reload();
     });
 
-    document.body.append(panel, settings);
+    const footer = document.querySelector("footer");
+    if (footer) {
+      footer.append(settings);
+    } else {
+      const settingsFooter = document.createElement("footer");
+      settingsFooter.append(settings);
+      document.body.append(settingsFooter);
+    }
+    document.body.append(panel);
     panel.hidden = choice() === "accepted" || choice() === "rejected";
+    if (choice() === "accepted") save("accepted");
+    if (!panel.hidden) heading.focus();
     loadAnalytics();
   }
 
