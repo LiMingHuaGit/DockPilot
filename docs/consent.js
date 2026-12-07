@@ -66,7 +66,7 @@
       policy: "隐私说明",
       accept: "同意统计",
       reject: "拒绝统计",
-      settings: "隐私设置"
+      settings: "Privacy settings"
     };
 
     const panel = document.createElement("section");
@@ -95,11 +95,12 @@
     actions.append(reject, accept);
     panel.append(heading, text, link, actions);
 
-    const settings = document.createElement("button");
-    settings.type = "button";
+    const settings = document.createElement("a");
+    settings.href = "#privacy-settings";
     settings.className = "ming-consent-settings";
     settings.textContent = copy.settings;
-    settings.addEventListener("click", () => {
+    settings.addEventListener("click", (event) => {
+      event.preventDefault();
       panel.hidden = false;
       heading.focus();
     });
@@ -121,14 +122,22 @@
     });
 
     const footer = document.querySelector("footer");
-    if (footer) {
-      footer.append(settings);
+    const settingsSlot = document.querySelector("[data-privacy-settings-slot]") ||
+      footer?.querySelector(".footer-links, nav, .links, .foot-in, .footer-inner, div") || footer;
+    if (settingsSlot) {
+      settingsSlot.append(settings);
     } else {
       const settingsFooter = document.createElement("footer");
       settingsFooter.append(settings);
       document.body.append(settingsFooter);
     }
-    document.body.append(panel);
+    const host = document.createElement("ming-consent-dialog");
+    const shadow = host.attachShadow({ mode: "open" });
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "/consent.css";
+    shadow.append(stylesheet, panel);
+    document.body.append(host);
     panel.hidden = choice() === "accepted" || choice() === "rejected";
     if (choice() === "accepted") save("accepted");
     if (!panel.hidden) heading.focus();
